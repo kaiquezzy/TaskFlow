@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TaskFlow - Gestão de Tarefas Acessível</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            color: #333333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #111111;
+        }
+
+        .task-input {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .task-input input {
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #555;
+            border-radius: 5px;
+            background-color: #ffffff;
+            color: #222222;
+            width: 300px;
+        }
+
+        .task-input button {
+            padding: 10px 15px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .task-input button:hover {
+            background-color: #218838;
+        }
+
+        .task-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 auto;
+            max-width: 600px;
+        }
+
+        .task-list li {
+            background-color: white;
+            margin: 10px 0;
+            padding: 15px;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            border-radius: 5px;
+
+            border-left: 5px solid #28a745;
+        }
+
+        .task-list li.completed {
+            text-decoration: line-through;
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .complete-btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 7px 10px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 7px 10px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .complete-btn:hover {
+            background-color: #0069d9;
+        }
+
+        .delete-btn:hover {
+            background-color: #c82333;
+        }
+
+        #feedback {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #155724;
+            font-weight: bold;
+            visibility: hidden;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <h1>TaskFlow</h1>
+
+    <div id="feedback" aria-live="polite">
+        Tarefa adicionada com sucesso!
+    </div>
+
+    <div class="task-input">
+
+        <input
+            type="text"
+            id="new-task"
+            placeholder="Digite sua tarefa"
+            aria-label="Campo para digitar nova tarefa"
+            tabindex="0"
+        >
+
+        <button
+            id="add-task"
+            aria-label="Adicionar nova tarefa"
+            tabindex="0"
+        >
+            Adicionar Tarefa
+        </button>
+
+    </div>
+
+    <ul
+        class="task-list"
+        id="task-list"
+        aria-label="Lista de tarefas"
+    >
+
+    </ul>
+
+    <script>
+
+        const taskInput = document.getElementById('new-task');
+
+        const addTaskButton = document.getElementById('add-task');
+
+        const taskList = document.getElementById('task-list');
+
+        const feedback = document.getElementById('feedback');
+
+
+
+        function showFeedback(message) {
+
+            feedback.textContent = message;
+
+            feedback.style.visibility = 'visible';
+
+            setTimeout(() => {
+
+                feedback.style.visibility = 'hidden';
+
+            }, 2000);
+        }
+
+
+
+        function addTask(taskText) {
+
+            const taskItem = document.createElement('li');
+
+            taskItem.innerHTML = `
+
+                <span>${taskText}</span>
+
+                <div class="buttons">
+
+                    <button
+                        class="complete-btn"
+                        onclick="completeTask(this)"
+                        aria-label="Marcar tarefa como concluída"
+                        tabindex="0"
+                    >
+                        Concluir
+                    </button>
+
+                    <button
+                        class="delete-btn"
+                        onclick="removeTask(this)"
+                        aria-label="Excluir tarefa"
+                        tabindex="0"
+                    >
+                        Excluir
+                    </button>
+
+                </div>
+
+            `;
+
+            taskList.appendChild(taskItem);
+
+            showFeedback('Tarefa adicionada com sucesso!');
+
+        }
+
+
+
+        function completeTask(button) {
+
+            const taskItem = button.parentElement.parentElement;
+
+            taskItem.classList.toggle('completed');
+
+            showFeedback('Tarefa concluída!');
+
+        }
+
+
+
+        function removeTask(button) {
+
+            const taskItem = button.parentElement.parentElement;
+
+            taskList.removeChild(taskItem);
+
+            showFeedback('Tarefa removida!');
+
+        }
+
+
+
+        addTaskButton.addEventListener('click', () => {
+
+            const taskText = taskInput.value.trim();
+
+            if (taskText !== '') {
+
+                addTask(taskText);
+
+                taskInput.value = '';
+
+                taskInput.focus();
+
+            }
+
+        });
+
+
+
+        taskInput.addEventListener('keypress', (event) => {
+
+            if (event.key === 'Enter') {
+
+                addTaskButton.click();
+
+            }
+
+        });
+
+
+
+        document.addEventListener('keydown', function(event) {
+
+            if (event.ctrlKey && event.key === 'n') {
+
+                event.preventDefault();
+
+                taskInput.focus();
+
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>
